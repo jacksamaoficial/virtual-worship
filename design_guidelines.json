@@ -1,0 +1,225 @@
+{
+  "metadata": {
+    "project_name": "Virtual Worship",
+    "description": "A comprehensive Christian content platform combining resources, media, and community tools.",
+    "version": "1.0",
+    "target_audience": ["Pastors", "Church Leaders", "Sunday School Teachers", "Worship Musicians", "Youth", "Families"],
+    "design_archetype": "Modern Digital Cathedral"
+  },
+  "design_philosophy": {
+    "core_principle": "Fusion over Imitation: Combine the clarity of SaaS with the warmth of a community center.",
+    "emotional_goal": "Uplifting, Trustworthy, Accessible, Deep.",
+    "visual_style": "Clean, light-filled interfaces with vibrant accents. Avoid dark, gloomy church aesthetics. Think 'Sunday Morning' sunlight.",
+    "key_rules": [
+      "No generic 'churchy' gradients (purple/gold defaults).",
+      "Whitespace is sacred—use it to let content breathe.",
+      "Typography must bridge the gap between ancient wisdom (Serif) and modern application (Sans).",
+      "Mobile-first always—most users will access devotionals on their phones."
+    ]
+  },
+  "colors": {
+    "palette_name": "Luminous Azure",
+    "strategy": "A trustworthy deep blue base representing truth, sparked with warm gold/orange accents representing light and hope. High contrast for readability.",
+    "backgrounds": {
+      "light": "bg-slate-50",
+      "dark": "bg-slate-950",
+      "surface_light": "bg-white",
+      "surface_dark": "bg-slate-900"
+    },
+    "primary": {
+      "name": "Truth Blue",
+      "base": "blue-600",
+      "hover": "blue-700",
+      "hex": "#2563EB",
+      "usage": "Primary buttons, active states, key links."
+    },
+    "accent": {
+      "name": "Hope Gold",
+      "base": "amber-500",
+      "hover": "amber-600",
+      "hex": "#F59E0B",
+      "usage": "Call to actions, highlights, 'New' badges, verse references."
+    },
+    "text": {
+      "primary": "text-slate-900 dark:text-slate-50",
+      "secondary": "text-slate-600 dark:text-slate-400",
+      "muted": "text-slate-400 dark:text-slate-500"
+    },
+    "border": {
+      "light": "border-slate-200",
+      "dark": "border-slate-800"
+    }
+  },
+  "typography": {
+    "font_families": {
+      "headings": {
+        "name": "Manrope",
+        "fallback": "sans-serif",
+        "weights": ["600", "700", "800"],
+        "tracking": "tracking-tight",
+        "usage": "All section headers, article titles, and major navigation."
+      },
+      "body": {
+        "name": "Inter",
+        "fallback": "sans-serif",
+        "weights": ["400", "500"],
+        "leading": "leading-relaxed",
+        "usage": "Long-form reading, UI elements, descriptions."
+      },
+      "accent": {
+        "name": "Playfair Display",
+        "fallback": "serif",
+        "weights": ["400", "600"],
+        "style": "italic",
+        "usage": "Bible verses, theological quotes, 'Selah' moments."
+      }
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight",
+      "h2": "text-3xl md:text-4xl font-bold tracking-tight",
+      "h3": "text-2xl font-semibold tracking-tight",
+      "body_lg": "text-lg leading-relaxed",
+      "body_base": "text-base leading-relaxed"
+    }
+  },
+  "layout_strategies": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "spacing": {
+      "section_gap": "py-16 md:py-24",
+      "element_gap": "gap-6 md:gap-8"
+    },
+    "grids": {
+      "bento_featured": {
+        "description": "Asymmetric grid for the 'Discover' section. Hero item takes 2/3, side items take 1/3 vertical stack.",
+        "classes": "grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 auto-rows-[300px]"
+      },
+      "resource_card_grid": {
+        "description": "Standard responsive grid for resource libraries.",
+        "classes": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+      },
+      "blog_list": {
+        "description": "Clean vertical list with side thumbnail for articles.",
+        "classes": "flex flex-col gap-8 max-w-3xl mx-auto"
+      }
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200 rounded-full px-6 py-2.5 font-medium",
+      "secondary": "bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-full px-6 py-2.5 font-medium",
+      "accent": "bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2.5 font-bold shadow-amber-500/20 shadow-lg"
+    },
+    "cards": {
+      "resource_card": {
+        "wrapper": "group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all duration-300 hover:shadow-xl",
+        "image": "aspect-video w-full object-cover group-hover:scale-105 transition-transform duration-500",
+        "content": "p-5"
+      },
+      "verse_card": {
+        "wrapper": "bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-900 p-8 rounded-3xl text-center shadow-inner",
+        "text": "font-serif text-2xl md:text-3xl text-slate-800 dark:text-slate-100 italic leading-relaxed"
+      }
+    },
+    "navigation": {
+      "navbar": "sticky top-0 z-50 w-full border-b border-slate-200/50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60",
+      "footer": "bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-16"
+    },
+    "features": {
+      "audio_player": {
+        "style": "Fixed bottom bar, 'Spotify-like'. Glassmorphism background.",
+        "classes": "fixed bottom-0 left-0 right-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]"
+      },
+      "image_generator": {
+        "style": "Canvas-focused workspace. Left sidebar for controls, center for preview.",
+        "preview_area": "bg-slate-100 dark:bg-slate-950/50 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center min-h-[400px]"
+      }
+    }
+  },
+  "visual_assets": {
+    "hero_images": [
+      {
+        "url": "https://images.unsplash.com/photo-1613093335399-829e30811789?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHx3b3JzaGlwJTIwY29uY2VydCUyMGhhbmRzJTIwcmFpc2VkfGVufDB8fHx8MTc3MzYwMzE0MHww&ixlib=rb-4.1.0&q=85",
+        "alt": "Worship concert with hands raised",
+        "category": "Worship/Music"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1637109032180-ffda4ae86fbe?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwyfHxvcGVuJTIwYmlibGUlMjBzdHVkeSUyMGNvZmZlZXxlbnwwfHx8fDE3NzM2MDMxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Open Bible on wooden table",
+        "category": "Study/Resources"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1584415965060-a5279d4d24c5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHw0fHx5b3V0aCUyMGdyb3VwJTIwaGFwcHklMjBkaXZlcnNlJTIwdGVlbmFnZXJzJTIwaGFuZ2luZyUyMG91dHxlbnwwfHx8fDE3NzM2MDMxNTR8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Happy diverse youth group",
+        "category": "Youth/Community"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1644560286635-d8e1268af76f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDV8MHwxfHNlYXJjaHwxfHxwb2RjYXN0JTIwbWljcm9waG9uZSUyMHN0dWRpbyUyMGFlc3RoZXRpYyUyMGxpZ2h0fGVufDB8fHx8MTc3MzYwMzE1NHww&ixlib=rb-4.1.0&q=85",
+        "alt": "Podcast microphone in studio",
+        "category": "Podcast/Media"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1772419186886-a47ab73a57a9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBjaHVyY2glMjBwcmVhY2hlciUyMHNwZWFraW5nJTIwb24lMjBzdGFnZSUyMHNwb3RsaWdodHxlbnwwfHx8fDE3NzM2MDMxNTV8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Preacher speaking on stage",
+        "category": "Sermons"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1747601301723-10404c6b5236?crop=entropy&cs=srgb&fm=jpg&ixid=M3w8NjA1NjZ8MHwxfHNlYXJjaHw0fHxjaGlsZHJlbiUyMHN1bmRheSUyMHNjaG9vbCUyMGRyYXdpbmclMjBwYWludGluZyUyMGZ1bnxlbnwwfHx8fDE3NzM2MDMxNTZ8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Child painting in Sunday school",
+        "category": "Kids"
+      }
+    ],
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px (clean, thin lines)",
+      "usage": "Use icons to visually categorize resources (e.g., MusicNote for worship, BookOpen for studies)."
+    }
+  },
+  "page_specifics": {
+    "landing_page": {
+      "sections": [
+        "Hero: Immersive video/image background with 'Virtual Worship' clear branding and search bar.",
+        "Quick Access Grid: 4-6 cards linking to major ministries (Kids, Youth, Worship, Sermons).",
+        "Daily Devotional: A prominent, peaceful section with today's verse.",
+        "Featured Resources: Horizontal scroll (Carousel) of latest PDFs/Videos.",
+        "AI Q&A Teaser: 'Have a tough question? Ask our Bible Assistant'."
+      ]
+    },
+    "blog_page": {
+      "layout": "Sidebar with categories (Theology, Family, etc.), Main content area with article list.",
+      "features": "Estimated reading time, Author avatars, 'Related Articles' at bottom."
+    },
+    "resources_hub": {
+      "layout": "Filterable gallery. Sidebar for Age Group/Type filters.",
+      "card_style": "Rich cards showing file type icons (PDF, MP3, MP4) and 'Download' quick action."
+    },
+    "worship_section": {
+      "layout": "Darker theme option for musicians.",
+      "features": "Chord sheet viewer (monospace font), Audio player for backing tracks, Transpose tools."
+    },
+    "image_generator": {
+      "layout": "Split screen: Editor on Left, Preview on Right.",
+      "controls": "Background selector, Font selector, Verse text input, Color picker."
+    }
+  },
+  "technical_implementation": {
+    "theme_toggle": "Use 'next-themes' for dark/light mode switching.",
+    "icons": "Import from 'lucide-react'.",
+    "motion": "Use 'framer-motion' for subtle page transitions and hover effects. No 'transition: all'.",
+    "shadcn": "Customize radius to 0.5rem (rounded-lg) for a friendly feel. Ensure focus rings are visible and accessible."
+  },
+  "universal_guidelines": {
+    "accessibility": "Ensure text contrast ratio of 4.5:1. Use semantic HTML5 tags (main, section, article). All interactive elements must have aria-labels if text is not descriptive.",
+    "testing": "All interactive elements MUST include data-testid attributes (kebab-case).",
+    "responsiveness": "Design mobile-first. Touch targets must be at least 44px.",
+    "errors": "Error states should be helpful, not just red. Explain how to fix the issue."
+  },
+  "instructions_to_main_agent": [
+    "1. Setup standard Layout wrapper with Navbar and Footer.",
+    "2. Implement the 'Luminous Azure' theme in global CSS.",
+    "3. Create the 'AudioPlayer' context and component early—it needs to persist across page navigation.",
+    "4. Use the provided image URLs for specific sections to maintain visual consistency.",
+    "5. For the AI Q&A, ensure the UI feels conversational and distinct (maybe a chat bubble style).",
+    "6. Build the 'Image Generator' using HTML5 Canvas for the actual image creation logic.",
+    "7. Ensure the 'Audio Bible Dramatized' banner is distinct—use a gold/premium gradient background."
+  ]
+}
