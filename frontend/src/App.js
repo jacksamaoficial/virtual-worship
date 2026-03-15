@@ -1,53 +1,56 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { Layout } from './components/layout/Layout';
+import { AuthCallback } from './components/AuthCallback';
+import { Home } from './pages/Home';
+import { Blog, ArticleDetail } from './pages/Blog';
+import { Resources } from './pages/Resources';
+import { Sermons, SermonDetail } from './pages/Sermons';
+import { MusicPage, MusicDetail } from './pages/Music';
+import { Podcasts } from './pages/Podcasts';
+import { Devotional } from './pages/Devotional';
+import { BibleQA } from './pages/BibleQA';
+import { ImageGenerator } from './pages/ImageGenerator';
+import { Dashboard } from './pages/Dashboard';
+import '@/App.css';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+function AppRouter() {
+  const location = useLocation();
+  
+  // Check URL fragment for session_id - handle BEFORE rendering routes
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:articleId" element={<ArticleDetail />} />
+        <Route path="/recursos" element={<Resources />} />
+        <Route path="/sermones" element={<Sermons />} />
+        <Route path="/sermones/:sermonId" element={<SermonDetail />} />
+        <Route path="/musica" element={<MusicPage />} />
+        <Route path="/musica/:musicId" element={<MusicDetail />} />
+        <Route path="/podcasts" element={<Podcasts />} />
+        <Route path="/devocional" element={<Devotional />} />
+        <Route path="/preguntas" element={<BibleQA />} />
+        <Route path="/crear-imagen" element={<ImageGenerator />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
+    </Layout>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
