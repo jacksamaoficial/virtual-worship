@@ -32,10 +32,10 @@ const navLinks = [
   { name: 'Blog', href: '/blog', icon: BookOpen },
   { name: 'Recursos', href: '/recursos', icon: FolderOpen },
   { name: 'Sermones', href: '/sermones', icon: FileText },
+  { name: 'Devocional', href: '/devocional', icon: Heart },
   { name: 'Música', href: '/musica', icon: Music },
   { name: 'Podcasts', href: '/podcasts', icon: Mic },
   { name: 'Preguntas', href: '/preguntas', icon: MessageCircle },
-  { name: 'Devocional', href: '/devocional', icon: Heart },
   { name: 'Crear Imagen', href: '/crear-imagen', icon: Image },
 ];
 
