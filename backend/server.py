@@ -212,6 +212,18 @@ class VerseImageCreate(BaseModel):
     font_style: str = "serif"
     format_type: str = "post"
 
+class Subscriber(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    subscriber_id: str = Field(default_factory=lambda: f"sub_{uuid.uuid4().hex[:12]}")
+    email: str
+    name: Optional[str] = None
+    is_active: bool = True
+    subscribed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SubscribeCreate(BaseModel):
+    email: str
+    name: Optional[str] = None
+
 # ==================== AUTH HELPERS ====================
 
 async def get_current_user(request: Request) -> Optional[User]:
@@ -604,6 +616,51 @@ async def get_my_verse_images(request: Request, limit: int = 20):
         {"_id": 0}
     ).sort("created_at", -1).limit(limit).to_list(limit)
     return images
+
+# ==================== SUBSCRIPTION ROUTES ====================
+
+@api_router.post("/subscribe", response_model=Subscriber)
+async def subscribe(data: SubscribeCreate):
+    """Subscribe to daily devotionals newsletter"""
+    # Check if already subscribed
+    existing = await db.subscribers.find_one({"email": data.email.lower()}, {"_id": 0})
+    if existing:
+        if existing.get("is_active"):
+            raise HTTPException(status_code=400, detail="Este email ya está suscrito")
+        else:
+            # Reactivate subscription
+            await db.subscribers.update_one(
+                {"email": data.email.lower()},
+                {"$set": {"is_active": True, "subscribed_at": datetime.now(timezone.utc).isoformat()}}
+            )
+            existing["is_active"] = True
+            return Subscriber(**existing)
+    
+    subscriber = Subscriber(
+        email=data.email.lower(),
+        name=data.name
+    )
+    doc = subscriber.model_dump()
+    doc["subscribed_at"] = doc["subscribed_at"].isoformat()
+    await db.subscribers.insert_one(doc)
+    return subscriber
+
+@api_router.delete("/unsubscribe")
+async def unsubscribe(email: str):
+    """Unsubscribe from newsletter"""
+    result = await db.subscribers.update_one(
+        {"email": email.lower()},
+        {"$set": {"is_active": False}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Email no encontrado")
+    return {"message": "Te has dado de baja correctamente"}
+
+@api_router.get("/subscribers/count")
+async def get_subscribers_count():
+    """Get active subscribers count"""
+    count = await db.subscribers.count_documents({"is_active": True})
+    return {"count": count}
 
 # ==================== SEED DATA ====================
 
