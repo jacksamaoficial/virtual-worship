@@ -36,8 +36,8 @@ Plataforma integral de recursos cristianos en español. Ofrece artículos, sermo
 ### Base de datos
 - **Motor**: MariaDB 11.8.6 (Hostinger managed)
 - **Host**: `127.0.0.1:3306` (solo acceso local)
-- **Base de datos**: `REDACTED_DB`
-- **Usuario**: `REDACTED_DB`
+- **Base de datos**: `<db_name>`
+- **Usuario**: `<db_user>`
 
 ---
 
@@ -48,7 +48,7 @@ Internet (HTTPS)
       │
       ▼
 LiteSpeed Web Server (OpenLiteSpeed)
-  virtualworship.es — REDACTED_IP
+  virtualworship.es — <server_ip>
       │
       ├── /* (static)    → public_html/index.html (React SPA)
       │                     public_html/static/   (JS/CSS bundles)
@@ -72,9 +72,9 @@ LiteSpeed no soporta `mod_proxy` en `.htaccess`, por lo que se usa un PHP proxy 
 
 | Parámetro | Valor |
 |---|---|
-| IP | `REDACTED_IP` |
-| SSH Puerto | `REDACTED_PORT` |
-| Usuario SSH | `REDACTED_USER` |
+| IP | `<server_ip>` |
+| SSH Puerto | `<ssh_port>` |
+| Usuario SSH | `<ssh_user>` |
 | OS | AlmaLinux 9 (kernel 5.14) |
 | Web server | OpenLiteSpeed 6.3.x |
 | Python | 3.9.25 |
@@ -104,14 +104,16 @@ LiteSpeed no soporta `mod_proxy` en `.htaccess`, por lo que se usa un PHP proxy 
 
 ## Variables de entorno del backend (`.env`)
 
+> ⚠️ El archivo `.env` real **NO** se commitea al repositorio. Ver `.env.example` para la estructura.
+
 ```env
 MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
-MYSQL_USER=REDACTED_DB
-MYSQL_PASSWORD=REDACTED
-MYSQL_DATABASE=REDACTED_DB
+MYSQL_USER=<db_user>
+MYSQL_PASSWORD=<db_password>
+MYSQL_DATABASE=<db_name>
 CORS_ORIGINS=https://virtualworship.es
-OPENAI_API_KEY=              ← Vacío hasta configurar OpenAI
+OPENAI_API_KEY=<your_openai_api_key>
 ```
 
 ### Variable de entorno del frontend (build time)
