@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Skeleton } from '../components/ui/skeleton';
 import { Heart, BookOpen, ArrowLeft, ArrowRight, Calendar } from 'lucide-react';
 
-const API_URL = process.env.REACT_APP_BACKEND_URL;
+const API_URL = import.meta.env.VITE_BACKEND_URL;
 
 export const Devotional = () => {
   const [devotionals, setDevotionals] = useState([]);

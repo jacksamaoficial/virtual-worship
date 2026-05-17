@@ -6,7 +6,7 @@ import { Button } from '../components/ui/button';
 import { Skeleton } from '../components/ui/skeleton';
 import { BookOpen, Clock, ArrowLeft, User } from 'lucide-react';
 
-const API_URL = process.env.REACT_APP_BACKEND_URL;
+const API_URL = import.meta.env.VITE_BACKEND_URL;
 
 const categories = [
   { id: 'all', name: 'Todos', color: 'bg-slate-500' },

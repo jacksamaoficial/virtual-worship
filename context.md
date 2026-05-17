@@ -15,10 +15,13 @@ Plataforma integral de recursos cristianos en español. Ofrece artículos, sermo
 | Tailwind CSS | 3 | Estilos |
 | Radix UI | varios | Componentes accesibles |
 | Axios | 1.8 | Peticiones HTTP |
-| CRACO | 7 | Override de CRA config |
+| **Vite** | **6** | **Bundler (reemplazó CRA+CRACO)** |
 | Recharts | 3 | Gráficos (dashboard) |
 | Lucide React | 0.507 | Iconos |
 | React Hook Form + Zod | — | Formularios y validación |
+
+> ⚠️ **Migración completada (2026-05-18)**: CRA + CRACO → Vite 6. Build de 8 min → 25 seg.
+> Requiere **Node 20 LTS** (fnm: `fnm use 20`). Archivos de componentes renombrados a `.jsx`.
 
 ### Backend
 | Tecnología | Versión | Uso |
@@ -94,10 +97,27 @@ LiteSpeed no soporta `mod_proxy` en `.htaccess`, por lo que se usa un PHP proxy 
         uvicorn.pid           ← PID del proceso
 
 ~/domains/virtualworship.es/public_html/
-    index.html                ← Punto de entrada React
-    static/                   ← Assets JS/CSS
+    index.html                ← Punto de entrada React (Vite)
+    assets/                   ← JS/CSS bundles generados por Vite
     api-proxy.php             ← PHP proxy → FastAPI
     .htaccess                 ← Routing SPA + proxy rules
+
+~/virtual-worship-backend/
+    watchdog.sh               ← Comprueba si uvicorn corre, reinicia si no
+```
+
+**Deploy frontend** (ejecutar localmente con Node 20):
+```bash
+cd frontend
+fnm use 20
+VITE_BACKEND_URL=https://virtualworship.es yarn build
+rsync -avz --delete build/ u919042218@46.202.158.165:~/domains/virtualworship.es/public_html/ -e "ssh -p 65002"
+# Luego subir api-proxy.php si no está (rsync lo borra con --delete)
+```
+
+**Nota**: `rsync --delete` elimina `api-proxy.php`. Siempre restaurarlo:
+```bash
+ssh -p 65002 u919042218@46.202.158.165 "cp ~/api-proxy.php ~/domains/virtualworship.es/public_html/"
 ```
 
 ---
@@ -118,8 +138,13 @@ OPENAI_API_KEY=<your_openai_api_key>
 
 ### Variable de entorno del frontend (build time)
 ```env
-REACT_APP_BACKEND_URL=https://virtualworship.es/api
+# .env.production
+VITE_BACKEND_URL=https://virtualworship.es
+
+# .env.development.local
+VITE_BACKEND_URL=http://127.0.0.1:8000
 ```
+> Nota: el código usa `${import.meta.env.VITE_BACKEND_URL}/api/...` — la URL base NO lleva `/api`.
 
 ---
 
@@ -171,10 +196,35 @@ bash ~/virtual-worship-backend/stop.sh
 tail -f ~/virtual-worship-backend/logs/uvicorn.log
 ```
 
-### Reinicio automático (cron — configurar en hPanel)
-En hPanel → Advanced → Cron Jobs:
+### Reinicio automático (watchdog — configurado en hPanel Cron Jobs)
+El script `~/virtual-worship-backend/watchdog.sh` comprueba si uvicorn corre y lo reinicia si no.
+
+Cron jobs configurados en hPanel → Advanced → Cron Jobs:
+- `*/5 * * * *`  →  `/bin/bash $HOME/virtual-worship-backend/watchdog.sh`  (cada 5 min)
+- `0 0 * * *`    →  `/bin/bash $HOME/virtual-worship-backend/watchdog.sh`  (backup medianoche)
+
+### Conexión SSH al servidor
+```bash
+ssh -p 65002 u919042218@46.202.158.165
 ```
-*/5 * * * *   pgrep -f uvicorn || bash ~/virtual-worship-backend/start.sh
+
+---
+
+## Datos de contenido
+
+### Sermones
+- **Total**: 72 sermones en BD MySQL (tabla `sermons`)
+- **Fuente**: `backend/sermons_seed.json`
+- **Script importación**: `backend/import_sermons.py` (importa en bloques de 10)
+- **Categorías temáticas**: `oracion` (26), `fe-esperanza` (17), `vida-cristiana` (10), `salvacion` (5), `adoracion` (3), `navidad` (3), `ano-nuevo` (3), `familia` (2), `liderazgo` (1)
+- **Predicador**: P. Javier Montoya — Iglesia Cristiana Ministerio Verdad y Vida
+- **Columnas adicionales** (ALTER TABLE aplicado): `sermon_number`, `year`, `objective`
+
+**Re-importar sermones** (si es necesario):
+```bash
+ssh -p 65002 u919042218@46.202.158.165
+cd ~/virtual-worship-backend
+MYSQL_HOST=127.0.0.1 ./venv/bin/python3 import_sermons.py --batch-size 10
 ```
 
 ---

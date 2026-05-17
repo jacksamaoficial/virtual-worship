@@ -13,6 +13,7 @@ import { Devotional } from './pages/Devotional';
 import { BibleQA } from './pages/BibleQA';
 import { ImageGenerator } from './pages/ImageGenerator';
 import { Dashboard } from './pages/Dashboard';
+import { Bible } from './pages/Bible';
 import '@/App.css';
 
 function AppRouter() {
@@ -39,6 +40,9 @@ function AppRouter() {
         <Route path="/preguntas" element={<BibleQA />} />
         <Route path="/crear-imagen" element={<ImageGenerator />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/biblia" element={<Bible />} />
+        <Route path="/biblia/:slug" element={<Bible />} />
+        <Route path="/biblia/:slug/:chapter" element={<Bible />} />
       </Routes>
     </Layout>
   );

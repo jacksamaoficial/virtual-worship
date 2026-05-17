@@ -5,6 +5,7 @@ from starlette.middleware.cors import CORSMiddleware
 import aiomysql
 import os
 import logging
+import json
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
@@ -161,10 +162,30 @@ class DB:
     podcasts = Table('podcasts')
     verse_images = Table('verse_images')
     subscribers = Table('subscribers')
+    bible_books = Table('bible_books')
+    bible_chapters = Table('bible_chapters')
 
 db = DB()
 
 CREATE_TABLES_SQL = """
+CREATE TABLE IF NOT EXISTS bible_books (
+    book_id   INT          PRIMARY KEY,
+    name      VARCHAR(100) NOT NULL,
+    slug      VARCHAR(100) NOT NULL UNIQUE,
+    testament ENUM('AT','NT') NOT NULL,
+    order_num INT          NOT NULL,
+    total_chapters INT     NOT NULL DEFAULT 0
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bible_chapters (
+    chapter_id  INT AUTO_INCREMENT PRIMARY KEY,
+    book_id     INT  NOT NULL,
+    chapter_num INT  NOT NULL,
+    content     LONGTEXT,
+    UNIQUE KEY uq_book_chapter (book_id, chapter_num),
+    INDEX idx_book_id (book_id)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS users (
     user_id VARCHAR(50) PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -211,13 +232,16 @@ CREATE TABLE IF NOT EXISTS resources (
 
 CREATE TABLE IF NOT EXISTS sermons (
     sermon_id VARCHAR(50) PRIMARY KEY,
+    sermon_number VARCHAR(20),
+    year INT,
     title VARCHAR(500),
     preacher VARCHAR(255),
     scripture_reference VARCHAR(255),
+    bible_book VARCHAR(100),
+    objective TEXT,
     outline TEXT,
     full_text LONGTEXT,
     category VARCHAR(100),
-    bible_book VARCHAR(100),
     created_at VARCHAR(50)
 ) CHARACTER SET utf8mb4;
 
@@ -286,6 +310,12 @@ CREATE TABLE IF NOT EXISTS subscribers (
 ) CHARACTER SET utf8mb4;
 """
 
+MIGRATE_SQL = """
+ALTER TABLE sermons ADD COLUMN IF NOT EXISTS sermon_number VARCHAR(20);
+ALTER TABLE sermons ADD COLUMN IF NOT EXISTS year INT;
+ALTER TABLE sermons ADD COLUMN IF NOT EXISTS objective TEXT;
+"""
+
 # ==================== APP ====================
 
 app = FastAPI()
@@ -309,6 +339,13 @@ async def startup():
                 stmt = statement.strip()
                 if stmt:
                     await cur.execute(stmt)
+            for statement in MIGRATE_SQL.split(';'):
+                stmt = statement.strip()
+                if stmt:
+                    try:
+                        await cur.execute(stmt)
+                    except Exception:
+                        pass
     logger.info("Database tables ready")
 
 
@@ -386,23 +423,29 @@ class ResourceCreate(BaseModel):
 class Sermon(BaseModel):
     model_config = ConfigDict(extra="ignore")
     sermon_id: str = Field(default_factory=lambda: f"ser_{uuid.uuid4().hex[:12]}")
+    sermon_number: Optional[str] = None
+    year: Optional[int] = None
     title: str
     preacher: str
     scripture_reference: str
+    bible_book: Optional[str] = None
+    objective: Optional[str] = None
     outline: str
     full_text: Optional[str] = None
     category: str
-    bible_book: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class SermonCreate(BaseModel):
+    sermon_number: Optional[str] = None
+    year: Optional[int] = None
     title: str
     preacher: str
     scripture_reference: str
+    bible_book: Optional[str] = None
+    objective: Optional[str] = None
     outline: str
     full_text: Optional[str] = None
     category: str
-    bible_book: Optional[str] = None
 
 class Devotional(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -672,9 +715,14 @@ async def create_resource(resource_data: ResourceCreate, user: User = Depends(re
 # ==================== SERMONS ROUTES ====================
 
 @api_router.get("/sermons", response_model=List[Sermon])
-async def get_sermons(category: Optional[str] = None, bible_book: Optional[str] = None, limit: int = 50):
-    where = {k: v for k, v in {"category": category, "bible_book": bible_book}.items() if v is not None} or None
-    return await db.sermons.find(where=where, order_by="created_at", order_desc=True, limit=limit)
+async def get_sermons(
+    category: Optional[str] = None,
+    bible_book: Optional[str] = None,
+    year: Optional[int] = None,
+    limit: int = 100
+):
+    where = {k: v for k, v in {"category": category, "bible_book": bible_book, "year": year}.items() if v is not None} or None
+    return await db.sermons.find(where=where, order_by="sermon_id", order_desc=False, limit=limit)
 
 
 @api_router.get("/sermons/{sermon_id}")
@@ -871,6 +919,90 @@ async def get_subscribers_count():
     count = await db.subscribers.count_documents({"is_active": True})
     return {"count": count}
 
+# ==================== BIBLE ROUTES ====================
+
+@api_router.get("/bible/books")
+async def get_bible_books():
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor(aiomysql.DictCursor) as cur:
+            await cur.execute(
+                "SELECT book_id, name, slug, testament, order_num, total_chapters "
+                "FROM bible_books ORDER BY order_num ASC"
+            )
+            return list(await cur.fetchall())
+
+
+@api_router.get("/bible/books/{slug}")
+async def get_bible_book(slug: str):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor(aiomysql.DictCursor) as cur:
+            await cur.execute(
+                "SELECT book_id, name, slug, testament, order_num, total_chapters "
+                "FROM bible_books WHERE slug = %s",
+                (slug,)
+            )
+            book = await cur.fetchone()
+            if not book:
+                raise HTTPException(status_code=404, detail="Libro no encontrado")
+            await cur.execute(
+                "SELECT chapter_num FROM bible_chapters WHERE book_id = %s ORDER BY chapter_num ASC",
+                (book["book_id"],)
+            )
+            chapters = [r["chapter_num"] for r in await cur.fetchall()]
+            return {**book, "chapters": chapters}
+
+
+@api_router.get("/bible/books/{slug}/chapters/{chapter_num}")
+async def get_bible_chapter(slug: str, chapter_num: int):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor(aiomysql.DictCursor) as cur:
+            await cur.execute(
+                "SELECT b.book_id, b.name, b.slug, b.total_chapters, "
+                "c.chapter_num, c.content "
+                "FROM bible_books b "
+                "JOIN bible_chapters c ON c.book_id = b.book_id "
+                "WHERE b.slug = %s AND c.chapter_num = %s",
+                (slug, chapter_num)
+            )
+            row = await cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Capítulo no encontrado")
+            return row
+
+
+@api_router.get("/bible/search")
+async def search_bible(q: str, limit: int = 20):
+    if not q or len(q) < 3:
+        raise HTTPException(status_code=400, detail="La búsqueda debe tener al menos 3 caracteres")
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor(aiomysql.DictCursor) as cur:
+            await cur.execute(
+                "SELECT b.name AS book_name, b.slug, c.chapter_num, "
+                "SUBSTRING(c.content, GREATEST(1, LOCATE(%s, c.content) - 80), 200) AS snippet "
+                "FROM bible_chapters c "
+                "JOIN bible_books b ON b.book_id = c.book_id "
+                "WHERE MATCH(c.content) AGAINST (%s IN BOOLEAN MODE) "
+                "LIMIT %s",
+                (q, q + '*', limit)
+            )
+            results = list(await cur.fetchall())
+            if not results:
+                await cur.execute(
+                    "SELECT b.name AS book_name, b.slug, c.chapter_num, "
+                    "SUBSTRING(c.content, GREATEST(1, LOCATE(%s, c.content) - 80), 200) AS snippet "
+                    "FROM bible_chapters c "
+                    "JOIN bible_books b ON b.book_id = c.book_id "
+                    "WHERE c.content LIKE %s LIMIT %s",
+                    (q, f"%{q}%", limit)
+                )
+                results = list(await cur.fetchall())
+            return {"query": q, "results": results}
+
+
 # ==================== SEED DATA ====================
 
 @api_router.post("/seed")
@@ -904,16 +1036,13 @@ async def seed_data():
          "image_url": "https://images.unsplash.com/photo-1584415965060-a5279d4d24c5?w=800",
          "reading_time": 7, "created_at": now},
     ]
-    sermons = [
-        {"sermon_id": "ser_001", "title": "El Buen Pastor", "preacher": "Pastor Juan Martínez",
-         "scripture_reference": "Juan 10:1-18",
-         "outline": "I. Jesús es la Puerta (vv. 1-10)\nII. Jesús es el Buen Pastor (vv. 11-15)\nIII. Un Solo Rebaño (vv. 16-18)",
-         "full_text": None, "category": "fe", "bible_book": "Juan", "created_at": now},
-        {"sermon_id": "ser_002", "title": "La Gran Comisión", "preacher": "Pastor Roberto Díaz",
-         "scripture_reference": "Mateo 28:18-20",
-         "outline": "I. La Autoridad de Cristo\nII. El Mandato de Hacer Discípulos\nIII. La Promesa de Su Presencia",
-         "full_text": None, "category": "evangelismo", "bible_book": "Mateo", "created_at": now},
-    ]
+    seed_file = ROOT_DIR / "sermons_seed.json"
+    if seed_file.exists():
+        with open(seed_file, encoding="utf-8") as f:
+            raw_sermons = json.load(f)
+        sermons = [{**s, "created_at": now} for s in raw_sermons]
+    else:
+        sermons = []
     devotionals = [
         {"devotional_id": "dev_001", "title": "Fortaleza en la Debilidad",
          "verse": "Pero él me dijo: Bástate mi gracia; porque mi poder se perfecciona en la debilidad.",

@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   BookOpen,
+  BookMarked,
   Music,
   Mic,
   MessageCircle,
@@ -29,6 +30,7 @@ import {
 
 const navLinks = [
   { name: 'Inicio', href: '/', icon: Home },
+  { name: 'Biblia', href: '/biblia', icon: BookMarked },
   { name: 'Blog', href: '/blog', icon: BookOpen },
   { name: 'Recursos', href: '/recursos', icon: FolderOpen },
   { name: 'Sermones', href: '/sermones', icon: FileText },
